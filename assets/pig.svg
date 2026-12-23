@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+  <linearGradient id="sky" x2=".5" y2="1"><stop stop-color="#257354"/><stop offset="1" stop-color="#103a34"/></linearGradient>
+  <linearGradient id="pig" x2="0" y2="1"><stop stop-color="#ffe3c9"/><stop offset="1" stop-color="#ffa59b"/></linearGradient>
+  <path id="ear" d="M111 248Q41 87 89 103Q165 113 210 166" fill="#ffac9d"/>
+</defs>
+<rect width="512" height="512" fill="url(#sky)"/>
+<g id="art">
+  <path d="M256 155Q191 154 182 84Q255 77 256 155M257 151Q248 68 339 59Q340 134 257 151" fill="#b9ed93"/>
+  <use href="#ear"/><use href="#ear" transform="translate(512) scale(-1 1)"/>
+  <path d="M125 215L101 139L183 171M387 215L411 139L329 171" fill="#e37478"/>
+  <path d="M72 308C72 220 138 137 256 137S440 220 440 308Q440 436 256 436T72 308Z" fill="url(#pig)"/>
+  <g fill="#293e36"><ellipse cx="171" cy="268" rx="17" ry="21"/><ellipse cx="341" cy="268" rx="17" ry="21"/></g>
+  <g fill="#fff"><circle cx="166" cy="262" r="5"/><circle cx="336" cy="262" r="5"/></g>
+  <g fill="#ef8383"><ellipse cx="142" cy="316" rx="24" ry="13"/><ellipse cx="370" cy="316" rx="24" ry="13"/></g>
+  <ellipse cx="256" cy="342" rx="78" ry="53" fill="#e27577"/>
+  <ellipse cx="256" cy="334" rx="78" ry="53" fill="#ff9092"/>
+  <g fill="#9a4b51"><ellipse cx="229" cy="334" rx="11" ry="19"/><ellipse cx="283" cy="334" rx="11" ry="19"/></g>
+</g></svg>

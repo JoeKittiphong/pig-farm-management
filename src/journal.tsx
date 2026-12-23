@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { PHONE } from './device'
 import type { Entry, Farm } from './farm'
 import { subjects } from './operations'
 import { ClipboardList, Wheat } from './icons'
 
 export const titles: Record<string, string> = {
-  medicine:'รับเวชภัณฑ์', discard:'ตัดเวชภัณฑ์', close:'ปิดรุ่น', payment:'รับ / จ่ายบางส่วน', groupSale:'ขายเป็นกลุ่ม', reverse:'กลับบัญชี', correction:'บันทึกข้อแก้ไข', handover:'ส่งต่องาน',complete:'ปิดงาน',
+  medicine:'รับเวชภัณฑ์', discard:'ตัดเวชภัณฑ์', close:'ปิดรุ่น', payment:'รับ / จ่ายบางส่วน', groupSale:'ขายเป็นกลุ่ม', reverse:'กลับบัญชี', correction:'บันทึกข้อแก้ไข', handover:PHONE?'เพิ่มงาน':'ส่งต่องาน',complete:'ปิดงาน',
   layout: 'จัดผังพื้นที่', barn: 'เพิ่มโรงเรือน', pen: 'เพิ่มคอก', register: 'รับลูกหมู', check: 'ตรวจคอก', 'pig-note': 'บันทึกข้อมูลหมู', move: 'ย้ายคอก',
   sold: 'ขาย / นำออก', dead: 'บันทึกหมูตาย', feed: 'เพิ่มสูตรอาหาร', receive: 'รับอาหารเข้า', issue: 'ให้อาหาร', adjust: 'ปรับยอดคลัง', settle:'ชำระเต็มบิล',
   plan:'นัดวัคซีน', vaccine:'ให้วัคซีน', treat:'บันทึกการรักษา', symptom:'บันทึกอาการ', follow:'ติดตามผล', cancel:'ยกเลิกนัด',

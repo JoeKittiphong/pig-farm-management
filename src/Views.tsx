@@ -1,3 +1,4 @@
+import { PHONE } from './device'
 import { Bills,Results } from './Workflows'
 import { medicines,outstanding } from './production'
 import { useState } from 'react'
@@ -150,7 +151,7 @@ export function Reports({farm,finance,open}:Props & {finance:boolean}) {
       <label>ถึง<input type="date" min={start} max={today} value={end} onChange={e=>setEnd(e.target.value)}/></label>
       <button className="secondary" onClick={()=>{setStart(farm.entries.reduce((d,e)=>e.day<d?e.day:d,today));setEnd(today)}}>ทุกวัน</button>
       {finance?<button className="secondary" onClick={()=>open({type:'income'})}>+ รายรับ</button>:
-        <button className="secondary" onClick={()=>download('farm-'+today+'.json',JSON.stringify(farm),'application/json')}>ส่งออกข้อมูลฟาร์ม (JSON)</button>}
+        <button className="secondary" onClick={()=>download('farm-'+today+'.json',JSON.stringify(farm),'application/json')}>{PHONE?'ส่งออก JSON (ไม่มีไฟล์แนบ)':'ส่งออกข้อมูลฟาร์ม (JSON)'}</button>}
     </div>
     {(!start||!end||start>end||end>today) ? <p className="error">ตรวจสอบช่วงวันที่อีกครั้ง</p> : <>
       {finance && <>

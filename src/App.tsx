@@ -17,6 +17,11 @@ import type { Modal } from './Fields'
 import { dateLabel, History, money, number, titles, penLabel } from './journal'
 import { Daily, Health, Home, Lots, Reports } from './Views'
 import { releaseDay, subjects } from './operations'
+import { PHONE, deviceError, loadDevice, localUser, saveDevice, watchDevice } from './device'
+import { DevicePanel } from './DevicePanel'
+import { PhoneStatus } from './Install'
+import { PhoneNav } from './PhoneNav'
+import './phone.css'
 
 const tabs = [
   { id: 'home', label: 'ภาพรวม', Icon: LayoutDashboard, detail:'ติดตามงานประจำวันและสถานะฟาร์ม' },
@@ -27,11 +32,12 @@ const tabs = [
   { id: 'meds', label:'เวชภัณฑ์',Icon:Boxes,detail:'รับเข้า ติดตามยอดคงเหลือ และตรวจล็อตที่ใช้กับหมู' },
   { id: 'finance', label: 'บัญชี', Icon: PiggyBank, detail:'เงินสดรับจ่ายตามวันที่บันทึกการชำระ' },
   { id: 'reports', label: 'รายงาน', Icon: ArrowUpRight, detail:'ตรวจสอบประวัติ ส่งออกข้อมูล และดูผลการเลี้ยง' },
-  { id:'admin',label:'จัดการ',Icon:House,detail:'บัญชีผู้ใช้ เอกสารแนบ และประวัติการทำงาน' },
+  { id:'admin',label:PHONE?'ข้อมูลของฉัน':'จัดการ',Icon:House,detail:PHONE?'การติดตั้ง สำรองข้อมูล และเอกสารแนบ':'บัญชีผู้ใช้ เอกสารแนบ และประวัติการทำงาน' },
 ] as const
 type View = typeof tabs[number]['id']
 
 function App(){
+  if(PHONE) return <Workspace user={localUser}/>
   return <SignIn>{user=><Workspace user={user}/>}</SignIn>
 }
 function Workspace({user}:{user:User}) {
@@ -77,6 +83,11 @@ function Workspace({user}:{user:User}) {
 
   async function load() {
     setLoadError('')
+    if(PHONE){
+      try {setFarm(await loadDevice());notice(false)}
+      catch(e){setLoadError(deviceError(e))}
+      return
+    }
     try {
       const response = await fetch('/api/farm')
       if(response.status===401 || (response.ok&&response.headers.get('x-profile')!==user.id)) return location.reload()
@@ -90,6 +101,12 @@ function Workspace({user}:{user:User}) {
   useEffect(() => { void load() }, [])
   useEffect(()=>{
     if(!loadedFarm||busy) return
+    if(PHONE) return watchDevice(()=>{
+      setToday(dayOf())
+      void loadDevice().then(data=>{
+        if(data.farmId!==loadedFarm.farmId||data.revision!==loadedFarm.revision) notice(true)
+      }).catch(e=>setLoadError(deviceError(e)))
+    })
     const timer=setInterval(async()=>{
       if(document.hidden) return
       try{
@@ -117,6 +134,13 @@ function Workspace({user}:{user:User}) {
 
   async function saveLayout(scope: string, item: string, position: Position, id: string) {
     const fields = Object.fromEntries(Object.entries(position).map(([key, value]) => [key, String(value)]))
+    if(PHONE){
+      try {
+        setFarm(await saveDevice(loadedFarm!,{...fields,type:'layout',scope,item,id}))
+        setToast('บันทึกผังในเครื่องแล้ว')
+      } catch(e){throw Error(deviceError(e))}
+      return
+    }
     try {
       const response = await fetch('/api/farm', {
         method: 'POST',
@@ -133,6 +157,7 @@ function Workspace({user}:{user:User}) {
     }
   }
   function navigate(next: View) {
+    if(PHONE) window.scrollTo(0,0)
     setView(next); setMapBarn('')
     setBarn('')
     setPen('')
@@ -140,6 +165,7 @@ function Workspace({user}:{user:User}) {
     setQuery('')
   }
   function openPen(id: string) {
+    if(PHONE) window.scrollTo(0,0)
     setView('pens')
     setBarn(loadedFarm?.pens.find(p => p.id === id)?.barn ?? '')
     setPen(id)
@@ -163,10 +189,16 @@ function Workspace({user}:{user:User}) {
     setBusy(true)
     setError('')
     try {
-      const response = await fetch('/api/farm', { method: 'POST', headers: headers(user), body: JSON.stringify({ ...action, fingerprint:undefined }) })
-      const result = await response.json()
-      if (!response.ok) throw Error(result.error)
-      accept(result)
+      if(PHONE) {
+        setFarm(await saveDevice(loadedFarm!,{...payload,id:action.id} as Action))
+        if(modal.type==='barn'){navigate('pens');setBarn(action.id)}
+        if(modal.type==='pen'){navigate('pens');setBarn(modal.barn!);setPen(action.id)}
+      } else {
+        const response = await fetch('/api/farm', { method: 'POST', headers: headers(user), body: JSON.stringify({ ...action, fingerprint:undefined }) })
+        const result = await response.json()
+        if (!response.ok) throw Error(result.error)
+        accept(result)
+      }
 
       if (modal.type === 'register') openPen(fields.pen || modal.pen!)
       if (modal.type === 'check' && fields.result !== 'ปกติ') setToast('บันทึกแล้ว · ระบุเบอร์หูที่พบอาการในเมนูสุขภาพ')
@@ -174,7 +206,8 @@ function Workspace({user}:{user:User}) {
       setModal(undefined)
       if (modal.type!=='check' || fields.result==='ปกติ') setToast('บันทึกเรียบร้อย')
     } catch (e) {
-      if(e instanceof TypeError && loadedFarm && canHold.includes(action.type)){
+      if(PHONE) setError(deviceError(e))
+      else if(e instanceof TypeError && loadedFarm && canHold.includes(action.type)){
         try{
           const {fingerprint:_,...draft}=action
           enqueue(user,loadedFarm,draft as Action)
@@ -226,22 +259,25 @@ function Workspace({user}:{user:User}) {
     <footer className="dialog-foot"><button type="button" className="secondary" disabled={busy} onClick={() => setModal(undefined)}>ยกเลิก</button><button className="primary" disabled={busy}>{busy ? 'กำลังบันทึก…' : 'บันทึก'}</button></footer>
   </form>
 
-  return <div className="layout">
+  return <div className={PHONE?'layout phone':'layout'}>
     <header className="app-header"><div className="app-header-inner">
-      <div className="brand"><span><PiggyBank size={25}/></span><div><strong>ฟาร์มหมู</strong>
-        <small className="database">{mode==='live'?'ฐานฟาร์มจริง':mode==='original'?'ฐานเดิม / ทดลอง':mode==='empty'?'ฐานทดสอบแยก':'ฐานที่กำหนดเอง'}</small></div></div>
-      <nav aria-label="เมนูหลัก">{views.map(({ id, label, Icon }) => <button key={id} className={view === id ? 'selected' : ''} aria-current={view === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={19}/>{label}</button>)}</nav>
+      <div className="brand">{PHONE?<img src="./icon-192.png" alt=""/>:<span><PiggyBank size={25}/></span>}<div><strong>ฟาร์มหมู</strong>
+        <small className="database">{PHONE?'บันทึกในเครื่องนี้':mode==='live'?'ฐานฟาร์มจริง':mode==='original'?'ฐานเดิม / ทดลอง':mode==='empty'?'ฐานทดสอบแยก':'ฐานที่กำหนดเอง'}</small></div></div>
+      {PHONE&&<PhoneStatus online={online} manage={()=>navigate('admin')}/>}
+      <nav className="wide-nav" aria-label="เมนูหลัก">{views.map(({ id, label, Icon }) => <button key={id} className={view === id ? 'selected' : ''} aria-current={view === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={19}/>{label}</button>)}</nav>
     </div></header>
-    <div className="user-strip">
+    {PHONE?<PhoneNav links={views} active={view} go={navigate}/>:<div className="user-strip">
       <span>{user.name} · {roleName(user)}</span>
       <span className="actions"><button className="link" disabled={busy||!!modal} onClick={()=>void load()}>{!online?'ขาดการเชื่อมต่อ · ลองใหม่':fresh?'มีข้อมูลใหม่ · โหลดล่าสุด':'รีเฟรชข้อมูล'}</button>
       <button className="link" onClick={logout}>ออกจากระบบ</button></span>
-    </div>
+    </div>}
     <main>
       {view !== 'home' && <div className="top"><span>จัดการฟาร์ม / {tabs.find(t => t.id === view)?.label}</span><span>{dateLabel(today)}</span></div>}
       <div className={view === 'home' ? 'content farm-overview' : 'content'}>
-        {(!online||fresh||loadError)&&<p className="warning">{!online?'ออฟไลน์ · งานตรวจคอก ให้อาหาร อาการ ชั่งน้ำหนักและส่งต่องานจะเก็บเป็นร่างในเบราว์เซอร์ เปิดหน้านี้ไว้จนส่งสำเร็จ':loadError||'มีข้อมูลใหม่จากเครื่องอื่น รีเฟรชข้อมูลก่อนทำรายการ'}</p>}
-        <Queue user={user} farm={farm} update={accept}/>
+        {PHONE?(fresh||loadError)&&<div className="warning">{loadError||'ข้อมูลเปลี่ยนในอีกหน้าหนึ่ง'} <button className="link" onClick={()=>{navigate('home');void load()}}>เปิดข้อมูลล่าสุด</button></div>:<>
+          {(!online||fresh||loadError)&&<p className="warning">{!online?'ออฟไลน์ · งานตรวจคอก ให้อาหาร อาการ ชั่งน้ำหนักและส่งต่องานจะเก็บเป็นร่างในเบราว์เซอร์ เปิดหน้านี้ไว้จนส่งสำเร็จ':loadError||'มีข้อมูลใหม่จากเครื่องอื่น รีเฟรชข้อมูลก่อนทำรายการ'}</p>}
+          <Queue user={user} farm={farm} update={accept}/>
+        </>}
         <header className="page-head"><div>
           {view === 'pens' && (barn || pen || pig) && <button className="back" onClick={() => pig ? setPig('') : pen ? setPen('') : setBarn('')}><ChevronLeft size={16}/>{pig ? pen?.name : pen ? barn?.name : 'ทุกโรงเรือน'}</button>}
           <h1>{pageTitle}</h1><p>{pig ? [pig.batch, pen?.name, { active: 'กำลังเลี้ยง', sold: 'นำออกแล้ว', dead: 'ตาย' }[pig.status]].join(' · ') : tab.detail}</p>
@@ -256,7 +292,7 @@ function Workspace({user}:{user:User}) {
           barn ? null : <button className="primary" onClick={() => open({ type: 'barn' })}><Plus size={18}/> เพิ่มโรงเรือน</button>}
         </header>
 
-        {view==='admin'&&<AdminPanel user={user} farm={farm}/>}
+        {view==='admin'&&(PHONE?<DevicePanel farm={farm} accept={setFarm}/>:<AdminPanel user={user} farm={farm}/>)}
         {view==='meds'&&<Dispensary farm={farm} open={open} owner={owner}/>}
         {view==='daily'&&<>
           <ShiftBoard farm={farm} open={open}/>
@@ -268,7 +304,14 @@ function Workspace({user}:{user:User}) {
         </>}
         {view==='health' && <Health farm={farm} open={open}/>}
         {(view==='reports'||view==='finance') && <Reports key={view} finance={view==='finance'} farm={farm} open={open}/>}
-        {view === 'home' && <div className="overview">
+        {view==='home'&&PHONE&&!farm.barns.length&&<section className="welcome">
+          <img src="./icon-192.png" alt=""/>
+          <h2>เริ่มจัดการฟาร์มหมูขุน</h2>
+          <p>เพิ่มโรงเรือนและคอกก่อนรับลูกหมูรุ่นแรก หรือใช้ไฟล์สำรองเพื่อทำงานต่อจากเครื่องเดิม</p>
+          <button className="primary" onClick={()=>open({type:'barn'})}><Plus size={18}/>เพิ่มโรงเรือนแรก</button>
+          <button className="secondary" onClick={()=>navigate('admin')}>นำเข้าข้อมูลเดิม</button>
+        </section>}
+        {view === 'home' && (!PHONE||farm.barns.length>0) && <div className="overview">
           <Home farm={farm} go={navigate} openPen={openPen}/>
           <div className="map-stack">
           <FarmMap farm={farm} scope="farm" onSave={saveLayout} onAdd={() => open({ type: 'barn' })}

@@ -1,0 +1,52 @@
+.phone .dock {display:none}
+.phone .brand img {border-radius:12px;width:44px}
+.phone .app-header-inner {flex-wrap:wrap}
+.phone .wide-nav {flex-wrap:wrap}
+.phone-status {display:flex;gap:8px;align-items:center;justify-content:center;color:white;background:#295246;border:1px solid #507269;border-radius:22px;padding:8px 14px;min-height:42px}
+.phone-status i {width:8px;height:8px;border-radius:100%;background:#ffd695}
+.phone-status .ok {background:#a5f9b8}
+.device-card {display:grid;gap:12px;min-width:0;overflow-wrap:anywhere}
+.device-card .section-head,.device-card p {margin:0}
+.device-card small,.instructions {line-height:1.65}
+.device-card .badge {justify-self:start}
+.instructions {display:grid;gap:9px}
+.file-label {border:1px dashed #629882;padding:14px;border-radius:12px;cursor:pointer;background:#f5fbf7}
+.device-card input,.device-card select {width:100%;min-width:0}
+.phone .welcome {background:#f0f8ee;border:1px solid #c7e3cc;display:grid;justify-items:center;text-align:center;gap:14px;padding:32px 18px;border-radius:22px}
+.welcome img {border-radius:24px;width:94px}
+.welcome p {max-width:28em;margin:0;color:#4a675c;line-height:1.65}
+.phone .welcome button {min-width:min(100%,215px);justify-content:center}
+.more-sheet {width:min(520px,100%);margin:auto auto 0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+.more-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:16px;gap:10px}
+.more-links button {display:flex;align-items:center;gap:9px;padding:16px 12px;background:#f3f8f5;color:#194b39;border:1px solid #dae9df;border-radius:14px}
+.more-links button:last-child {grid-column:1/-1}
+.more-links button[aria-current] {background:#d2f1dc}
+@media (max-width: 920px) {
+  .phone .wide-nav {display:none}
+  .phone .app-header {padding-top:env(safe-area-inset-top)}
+  .phone .app-header-inner {display:flex;justify-content:space-between;align-items:center;padding:9px 14px}
+  .phone .brand {gap:9px}
+  .phone .brand small {display:block;font-size:.74rem}
+  .phone .brand strong {font-size:1.05rem}
+  .phone .dock {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;position:fixed;inset:auto 0 0;margin:0;z-index:20;background:#fff;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #17372e0d;border-top:1px solid #dce8e2}
+  .phone .dock button {display:flex;flex-direction:column;justify-content:center;align-items:center;color:#496559;gap:3px;font-size:clamp(.7rem,3.3vw,.86rem);padding:5px 0;min-height:54px;white-space:nowrap;border:none;background:transparent}
+  .phone .dock button svg {width:22px;height:22px}
+  .phone .dock [aria-current],.phone .dock .current {background:#dff3e6;color:#195238;font-weight:bold}
+  .phone main {padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  .phone .toast {bottom:calc(80px + env(safe-area-inset-bottom));z-index:25;max-width:calc(100% - 32px);pointer-events:none}
+  .phone input,.phone select,.phone textarea {font-size:16px}
+  .phone .filters label {grid-template-columns:minmax(0,1fr)}
+  .phone .filters :is(input,select) {min-width:0;width:100%}
+  .phone .filters button,.phone .device-card button {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .phone :is(.primary,.secondary,.link,.icon-button,.map-actions button),.phone .farm-overview .page-head .primary {min-height:44px}
+  .phone .farm-overview .map-viewport {width:min(100%,365px)}
+  .phone .content,.phone .overview {grid-template-columns:minmax(0,1fr);gap:15px}
+  .phone .content>* {min-width:0}
+  .phone .device-card .fields {grid-template-columns:minmax(0,1fr)}
+  .phone .device-card .section-head {flex-wrap:wrap}
+  .phone dialog {max-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+@media (max-width: 355px) {
+  .phone .filters label {flex-basis:100%}
+  .phone .job {grid-template-columns:minmax(0,1fr)}
+}

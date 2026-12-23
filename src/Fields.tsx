@@ -1,3 +1,4 @@
+import { PHONE } from './device'
 import { medicines,medicineUnits,outstanding } from './production'
 import { feedLots } from './operations'
 import type { User } from './Accounts'
@@ -67,8 +68,8 @@ export function Fields({farm,modal,user}:{farm:Farm;modal:Modal;user:User}) {
   return <>
     {(pig || modal.pen) && <div className="context">{pig && 'เบอร์ '+pig.tag+' · '}{penLabel(farm,modal.pen || pig?.pen)}</div>}
     {small ? <Field name="name" label="ชื่อ"/> : <>
-      <div className="pair"><label>วันที่ทำรายการ<input type="date" name="day" required min="2000-01-01" max={today} value={day} onChange={e=>setDay(e.target.value)}/></label>
-        <label>ผู้บันทึก<input value={user.name} readOnly/></label></div>
+      <div className={PHONE?'':'pair'}><label>วันที่ทำรายการ<input type="date" name="day" required min="2000-01-01" max={today} value={day} onChange={e=>setDay(e.target.value)}/></label>
+        {!PHONE&&<label>ผู้บันทึก<input value={user.name} readOnly/></label>}</div>
       {['issue','check','log','vaccine','treat','symptom','follow'].includes(type) && <Field name="time" label={type==='log' && category===logTypes[0]?'เวลาเข้า':'เวลาที่ทำรายการ'} type="time" value={time}/>}
     </>}
     {type==='groupSale'&&<>
@@ -93,7 +94,7 @@ export function Fields({farm,modal,user}:{farm:Farm;modal:Modal;user:User}) {
     </>}
     {type==='reverse'&&<p className="warning">ยืนยันกลับรายการ {number(farm.entries.find(e=>e.id===modal.reversal)?.cash||0)} บาท ระบุเหตุผลในรายละเอียด</p>}
     {type==='handover'&&<>
-      <Field name="owner" label="มอบหมายให้"/>
+      {PHONE?<input type="hidden" name="owner" value={user.name}/>:<Field name="owner" label="มอบหมายให้"/>}
       <Select name="shift" label="กะ" options={['เช้า','บ่าย','กลางคืน']}/>
       <Select name="pen" label="คอก" options={pens} optional/>
       <Field name="due" label="กำหนดเสร็จ" type="date" min={day}/>

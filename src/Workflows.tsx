@@ -1,3 +1,4 @@
+import { PHONE } from './device'
 import { useState } from 'react'
 import type { Farm } from './farm'
 import { dayOf } from './farm'
@@ -34,7 +35,7 @@ export function Dispensary({farm,open,owner}:Props & {owner:boolean}) {
 export function ShiftBoard({farm,open}:Props) {
   const jobs=shifts(farm)
   return <section className="panel">
-    <div className="section-head"><h2>งานส่งต่อ · {jobs.length}</h2><button className="secondary" onClick={()=>open({type:'handover'})}>ส่งต่องาน</button></div>
+    <div className="section-head"><h2>{PHONE?'งานของฉัน':'งานส่งต่อ'} · {jobs.length}</h2><button className="secondary" onClick={()=>open({type:'handover'})}>{PHONE?'เพิ่มงาน':'ส่งต่องาน'}</button></div>
     {jobs.map(e=><div className="job" key={e.id}>
       <div><strong>{e.owner} · {e.shift}</strong><small className={e.due!<dayOf()?'outgoing':''}>{dateLabel(e.due!)} · {penLabel(farm,e.pen)}</small></div>
       <span>{e.note}</span><button className="secondary" onClick={()=>open({type:'complete',completed:e.id})}>ลงผลและปิด</button>
